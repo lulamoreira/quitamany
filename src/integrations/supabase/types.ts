@@ -23,6 +23,7 @@ export type Database = {
           execucoes: number
           id: string
           nome: string
+          organizacao_id: string
           palavras: string[]
           post_ig_id: string | null
           resposta_comentario: string | null
@@ -39,6 +40,7 @@ export type Database = {
           execucoes?: number
           id?: string
           nome: string
+          organizacao_id?: string
           palavras?: string[]
           post_ig_id?: string | null
           resposta_comentario?: string | null
@@ -54,6 +56,7 @@ export type Database = {
           execucoes?: number
           id?: string
           nome?: string
+          organizacao_id?: string
           palavras?: string[]
           post_ig_id?: string | null
           resposta_comentario?: string | null
@@ -61,7 +64,15 @@ export type Database = {
           tipo?: Database["public"]["Enums"]["automacao_tipo"]
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "automacoes_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       contatos: {
         Row: {
@@ -74,6 +85,7 @@ export type Database = {
           notas: string
           opt_out: boolean
           opt_out_em: string | null
+          organizacao_id: string
           primeira_interacao: string
           ultima_interacao: string
           updated_at: string
@@ -90,6 +102,7 @@ export type Database = {
           notas?: string
           opt_out?: boolean
           opt_out_em?: string | null
+          organizacao_id?: string
           primeira_interacao?: string
           ultima_interacao?: string
           updated_at?: string
@@ -105,12 +118,21 @@ export type Database = {
           notas?: string
           opt_out?: boolean
           opt_out_em?: string | null
+          organizacao_id?: string
           primeira_interacao?: string
           ultima_interacao?: string
           updated_at?: string
           username?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "contatos_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       conversas: {
         Row: {
@@ -120,6 +142,7 @@ export type Database = {
           janela_expira_em: string | null
           modo: Database["public"]["Enums"]["conversa_modo"]
           nao_lidas: number
+          organizacao_id: string
           ultima_mensagem: string | null
           ultima_msg_em: string | null
           updated_at: string
@@ -132,6 +155,7 @@ export type Database = {
           janela_expira_em?: string | null
           modo?: Database["public"]["Enums"]["conversa_modo"]
           nao_lidas?: number
+          organizacao_id?: string
           ultima_mensagem?: string | null
           ultima_msg_em?: string | null
           updated_at?: string
@@ -143,6 +167,7 @@ export type Database = {
           janela_expira_em?: string | null
           modo?: Database["public"]["Enums"]["conversa_modo"]
           nao_lidas?: number
+          organizacao_id?: string
           ultima_mensagem?: string | null
           ultima_msg_em?: string | null
           updated_at?: string
@@ -155,6 +180,13 @@ export type Database = {
             referencedRelation: "contatos"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "conversas_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       eventos_webhook: {
@@ -163,6 +195,7 @@ export type Database = {
           erro: string | null
           evento_id: string | null
           id: string
+          organizacao_id: string
           payload: Json | null
           processado: boolean
           tipo: string
@@ -173,6 +206,7 @@ export type Database = {
           erro?: string | null
           evento_id?: string | null
           id?: string
+          organizacao_id?: string
           payload?: Json | null
           processado?: boolean
           tipo: string
@@ -182,11 +216,20 @@ export type Database = {
           erro?: string | null
           evento_id?: string | null
           id?: string
+          organizacao_id?: string
           payload?: Json | null
           processado?: boolean
           tipo?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "eventos_webhook_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       ig_config: {
         Row: {
@@ -194,6 +237,7 @@ export type Database = {
           conta_username: string | null
           id: string
           ig_user_id: string
+          organizacao_id: string
           page_access_token: string | null
           page_id: string | null
           token_gerado_em: string
@@ -207,6 +251,7 @@ export type Database = {
           conta_username?: string | null
           id?: string
           ig_user_id: string
+          organizacao_id?: string
           page_access_token?: string | null
           page_id?: string | null
           token_gerado_em?: string
@@ -219,6 +264,7 @@ export type Database = {
           conta_username?: string | null
           id?: string
           ig_user_id?: string
+          organizacao_id?: string
           page_access_token?: string | null
           page_id?: string | null
           token_gerado_em?: string
@@ -226,7 +272,45 @@ export type Database = {
           ultima_execucao_resultado?: Json | null
           updated_at?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ig_config_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      membros: {
+        Row: {
+          criado_em: string
+          organizacao_id: string
+          papel: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          organizacao_id: string
+          papel?: Database["public"]["Enums"]["app_role"]
+          user_id: string
+        }
+        Update: {
+          criado_em?: string
+          organizacao_id?: string
+          papel?: Database["public"]["Enums"]["app_role"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "membros_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mensagens: {
         Row: {
@@ -237,6 +321,7 @@ export type Database = {
           enviada_por: Database["public"]["Enums"]["msg_autor"] | null
           id: string
           mid: string | null
+          organizacao_id: string
           payload_bruto: Json | null
           texto: string
         }
@@ -249,6 +334,7 @@ export type Database = {
           enviada_por?: Database["public"]["Enums"]["msg_autor"] | null
           id?: string
           mid?: string | null
+          organizacao_id?: string
           payload_bruto?: Json | null
           texto?: string
         }
@@ -260,6 +346,7 @@ export type Database = {
           enviada_por?: Database["public"]["Enums"]["msg_autor"] | null
           id?: string
           mid?: string | null
+          organizacao_id?: string
           payload_bruto?: Json | null
           texto?: string
         }
@@ -271,6 +358,13 @@ export type Database = {
             referencedRelation: "conversas"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "mensagens_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
         ]
       }
       meta_oauth_states: {
@@ -280,6 +374,7 @@ export type Database = {
           criado_em: string
           criado_por: string
           erro: string | null
+          organizacao_id: string
           paginas: Json | null
           redirect_uri: string
           state: string
@@ -292,6 +387,7 @@ export type Database = {
           criado_em?: string
           criado_por: string
           erro?: string | null
+          organizacao_id?: string
           paginas?: Json | null
           redirect_uri: string
           state: string
@@ -303,10 +399,38 @@ export type Database = {
           criado_em?: string
           criado_por?: string
           erro?: string | null
+          organizacao_id?: string
           paginas?: Json | null
           redirect_uri?: string
           state?: string
           status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "meta_oauth_states_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      organizacoes: {
+        Row: {
+          criado_em: string
+          id: string
+          nome: string
+        }
+        ComputedFields: never
+        Insert: {
+          criado_em?: string
+          id?: string
+          nome: string
+        }
+        Update: {
+          criado_em?: string
+          id?: string
+          nome?: string
         }
         Relationships: []
       }
@@ -319,6 +443,7 @@ export type Database = {
           evento: Database["public"]["Enums"]["tentativa_evento"]
           id: string
           mensagem: string
+          organizacao_id: string
           post_id: string
         }
         ComputedFields: never
@@ -330,6 +455,7 @@ export type Database = {
           evento: Database["public"]["Enums"]["tentativa_evento"]
           id?: string
           mensagem?: string
+          organizacao_id?: string
           post_id: string
         }
         Update: {
@@ -340,9 +466,17 @@ export type Database = {
           evento?: Database["public"]["Enums"]["tentativa_evento"]
           id?: string
           mensagem?: string
+          organizacao_id?: string
           post_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "post_tentativas_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "post_tentativas_post_id_fkey"
             columns: ["post_id"]
@@ -370,6 +504,7 @@ export type Database = {
           media_id: string | null
           metricas_em: string | null
           midia_itens: Json | null
+          organizacao_id: string
           permalink: string | null
           publicado_em: string | null
           removido_no_instagram: boolean
@@ -400,6 +535,7 @@ export type Database = {
           media_id?: string | null
           metricas_em?: string | null
           midia_itens?: Json | null
+          organizacao_id?: string
           permalink?: string | null
           publicado_em?: string | null
           removido_no_instagram?: boolean
@@ -429,6 +565,7 @@ export type Database = {
           media_id?: string | null
           metricas_em?: string | null
           midia_itens?: Json | null
+          organizacao_id?: string
           permalink?: string | null
           publicado_em?: string | null
           removido_no_instagram?: boolean
@@ -441,7 +578,15 @@ export type Database = {
           video_path?: string | null
           video_url?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "posts_agendados_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       user_roles: {
         Row: {
@@ -481,6 +626,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      minha_organizacao: { Args: Record<PropertyKey, never>; Returns: string }
     }
     Enums: {
       app_role: "admin" | "editor" | "pendente"
