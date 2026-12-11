@@ -1,11 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { callGateway, jsonResponse, preflight } from "@/lib/ai-gateway.server";
+import { exigirEquipe } from "@/lib/exigir-equipe.server";
 
 export const Route = createFileRoute("/api/recolor-image")({
   server: {
     handlers: {
       OPTIONS: async () => preflight(),
       POST: async ({ request }) => {
+        const bloqueio = await exigirEquipe(request);
+        if (bloqueio) return bloqueio;
         let payload: { imageBase64?: unknown; objeto?: unknown; hex?: unknown };
         try {
           payload = (await request.json()) as typeof payload;

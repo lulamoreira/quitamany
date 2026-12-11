@@ -195,9 +195,15 @@ function GerarFotos() {
     setDescricao("");
     setObjetoManual("");
     try {
+      const {
+        data: { session },
+      } = await supabase.auth.getSession();
       const resp = await fetch("/api/identify-objeto", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token ?? ""}`,
+        },
         body: JSON.stringify({ imageBase64: dataUrl }),
       });
       const body = (await resp.json()) as { objeto?: string; descricao?: string; error?: string };
@@ -310,9 +316,15 @@ function GerarFotos() {
     async (hex: string) => {
       setResultados((r) => r.map((x) => (x.hex === hex ? { ...x, status: "gerando", erro: undefined } : x)));
       try {
+        const {
+          data: { session },
+        } = await supabase.auth.getSession();
         const resp = await fetch("/api/recolor-image", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${session?.access_token ?? ""}`,
+        },
           body: JSON.stringify({ imageBase64, objeto: objetoFinal, hex }),
         });
         const body = (await resp.json()) as { imageUrl?: string; error?: string };

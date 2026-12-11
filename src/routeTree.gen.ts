@@ -9,48 +9,42 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as TermosRouteImport } from './routes/termos'
-import { Route as PrivacidadeRouteImport } from './routes/privacidade'
-import { Route as ExclusaoDeDadosRouteImport } from './routes/exclusao-de-dados'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ApiRecolorImageRouteImport } from './routes/api/recolor-image'
-import { Route as ApiIdentifyObjetoRouteImport } from './routes/api/identify-objeto'
-import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
-import { Route as AuthenticatedNovoRouteImport } from './routes/_authenticated/novo'
-import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
-import { Route as AuthenticatedGerarFotosRouteImport } from './routes/_authenticated/gerar-fotos'
-import { Route as AuthenticatedConversasRouteImport } from './routes/_authenticated/conversas'
-import { Route as AuthenticatedContatosRouteImport } from './routes/_authenticated/contatos'
-import { Route as AuthenticatedAutomacoesRouteImport } from './routes/_authenticated/automacoes'
-import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ExclusaoDeDadosRouteImport } from './routes/exclusao-de-dados'
+import { Route as PrivacidadeRouteImport } from './routes/privacidade'
+import { Route as TermosRouteImport } from './routes/termos'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
-import { Route as AuthenticatedQuitamanyIndexRouteImport } from './routes/_authenticated/quitamany/index'
-import { Route as ApiPublicVersaoRouteImport } from './routes/api/public/versao'
-import { Route as ApiPublicMetaCallbackRouteImport } from './routes/api/public/meta-callback'
-import { Route as AuthenticatedQuitamanyContatosRouteImport } from './routes/_authenticated/quitamany/contatos'
-import { Route as AuthenticatedQuitamanyAutomacoesRouteImport } from './routes/_authenticated/quitamany/automacoes'
-import { Route as AuthenticatedQuitamanyAjustesRouteImport } from './routes/_authenticated/quitamany/ajustes'
+import { Route as AuthenticatedAjustesRouteImport } from './routes/_authenticated/ajustes'
+import { Route as AuthenticatedAutomacoesRouteImport } from './routes/_authenticated/automacoes'
+import { Route as AuthenticatedContatosRouteImport } from './routes/_authenticated/contatos'
+import { Route as AuthenticatedConversasRouteImport } from './routes/_authenticated/conversas'
+import { Route as AuthenticatedGerarFotosRouteImport } from './routes/_authenticated/gerar-fotos'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
+import { Route as AuthenticatedNovoRouteImport } from './routes/_authenticated/novo'
+import { Route as AuthenticatedPainelRouteImport } from './routes/_authenticated/painel'
+import { Route as ApiIdentifyObjetoRouteImport } from './routes/api/identify-objeto'
+import { Route as ApiRecolorImageRouteImport } from './routes/api/recolor-image'
 import { Route as AuthenticatedConversaIdRouteImport } from './routes/_authenticated/conversa.$id'
-import { Route as ApiPublicHooksWebhookInstagramRouteImport } from './routes/api/public/hooks/webhook-instagram'
-import { Route as ApiPublicHooksRenovarTokensRouteImport } from './routes/api/public/hooks/renovar-tokens'
-import { Route as ApiPublicHooksPublicarPostsRouteImport } from './routes/api/public/hooks/publicar-posts'
+import { Route as AuthenticatedQuitamanyIndexRouteImport } from './routes/_authenticated/quitamany/index'
+import { Route as AuthenticatedQuitamanyAjustesRouteImport } from './routes/_authenticated/quitamany/ajustes'
+import { Route as AuthenticatedQuitamanyAutomacoesRouteImport } from './routes/_authenticated/quitamany/automacoes'
+import { Route as AuthenticatedQuitamanyContatosRouteImport } from './routes/_authenticated/quitamany/contatos'
+import { Route as ApiPublicMetaCallbackRouteImport } from './routes/api/public/meta-callback'
+import { Route as ApiPublicVersaoRouteImport } from './routes/api/public/versao'
 import { Route as AuthenticatedQuitamanyConversaIdRouteImport } from './routes/_authenticated/quitamany/conversa.$id'
+import { Route as ApiPublicHooksPublicarPostsRouteImport } from './routes/api/public/hooks/publicar-posts'
+import { Route as ApiPublicHooksRenovarTokensRouteImport } from './routes/api/public/hooks/renovar-tokens'
+import { Route as ApiPublicHooksWebhookInstagramRouteImport } from './routes/api/public/hooks/webhook-instagram'
 
-const TermosRoute = TermosRouteImport.update({
-  id: '/termos',
-  path: '/termos',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PrivacidadeRoute = PrivacidadeRouteImport.update({
-  id: '/privacidade',
-  path: '/privacidade',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ExclusaoDeDadosRoute = ExclusaoDeDadosRouteImport.update({
-  id: '/exclusao-de-dados',
-  path: '/exclusao-de-dados',
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -58,58 +52,24 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
-  id: '/_authenticated',
+const ExclusaoDeDadosRoute = ExclusaoDeDadosRouteImport.update({
+  id: '/exclusao-de-dados',
+  path: '/exclusao-de-dados',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const PrivacidadeRoute = PrivacidadeRouteImport.update({
+  id: '/privacidade',
+  path: '/privacidade',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiRecolorImageRoute = ApiRecolorImageRouteImport.update({
-  id: '/api/recolor-image',
-  path: '/api/recolor-image',
+const TermosRoute = TermosRouteImport.update({
+  id: '/termos',
+  path: '/termos',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiIdentifyObjetoRoute = ApiIdentifyObjetoRouteImport.update({
-  id: '/api/identify-objeto',
-  path: '/api/identify-objeto',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
-  id: '/painel',
-  path: '/painel',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedNovoRoute = AuthenticatedNovoRouteImport.update({
-  id: '/novo',
-  path: '/novo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
-  id: '/historico',
-  path: '/historico',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedGerarFotosRoute = AuthenticatedGerarFotosRouteImport.update({
-  id: '/gerar-fotos',
-  path: '/gerar-fotos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedConversasRoute = AuthenticatedConversasRouteImport.update({
-  id: '/conversas',
-  path: '/conversas',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedContatosRoute = AuthenticatedContatosRouteImport.update({
-  id: '/contatos',
-  path: '/contatos',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedAutomacoesRoute = AuthenticatedAutomacoesRouteImport.update({
-  id: '/automacoes',
-  path: '/automacoes',
+const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
@@ -117,9 +77,54 @@ const AuthenticatedAjustesRoute = AuthenticatedAjustesRouteImport.update({
   path: '/ajustes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
-  id: '/agenda',
-  path: '/agenda',
+const AuthenticatedAutomacoesRoute = AuthenticatedAutomacoesRouteImport.update({
+  id: '/automacoes',
+  path: '/automacoes',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedContatosRoute = AuthenticatedContatosRouteImport.update({
+  id: '/contatos',
+  path: '/contatos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedConversasRoute = AuthenticatedConversasRouteImport.update({
+  id: '/conversas',
+  path: '/conversas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGerarFotosRoute = AuthenticatedGerarFotosRouteImport.update({
+  id: '/gerar-fotos',
+  path: '/gerar-fotos',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedNovoRoute = AuthenticatedNovoRouteImport.update({
+  id: '/novo',
+  path: '/novo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPainelRoute = AuthenticatedPainelRouteImport.update({
+  id: '/painel',
+  path: '/painel',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiIdentifyObjetoRoute = ApiIdentifyObjetoRouteImport.update({
+  id: '/api/identify-objeto',
+  path: '/api/identify-objeto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiRecolorImageRoute = ApiRecolorImageRouteImport.update({
+  id: '/api/recolor-image',
+  path: '/api/recolor-image',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedConversaIdRoute = AuthenticatedConversaIdRouteImport.update({
+  id: '/conversa/$id',
+  path: '/conversa/$id',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedQuitamanyIndexRoute =
@@ -128,20 +133,10 @@ const AuthenticatedQuitamanyIndexRoute =
     path: '/quitamany/',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const ApiPublicVersaoRoute = ApiPublicVersaoRouteImport.update({
-  id: '/api/public/versao',
-  path: '/api/public/versao',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ApiPublicMetaCallbackRoute = ApiPublicMetaCallbackRouteImport.update({
-  id: '/api/public/meta-callback',
-  path: '/api/public/meta-callback',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AuthenticatedQuitamanyContatosRoute =
-  AuthenticatedQuitamanyContatosRouteImport.update({
-    id: '/quitamany/contatos',
-    path: '/quitamany/contatos',
+const AuthenticatedQuitamanyAjustesRoute =
+  AuthenticatedQuitamanyAjustesRouteImport.update({
+    id: '/quitamany/ajustes',
+    path: '/quitamany/ajustes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedQuitamanyAutomacoesRoute =
@@ -150,21 +145,32 @@ const AuthenticatedQuitamanyAutomacoesRoute =
     path: '/quitamany/automacoes',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedQuitamanyAjustesRoute =
-  AuthenticatedQuitamanyAjustesRouteImport.update({
-    id: '/quitamany/ajustes',
-    path: '/quitamany/ajustes',
+const AuthenticatedQuitamanyContatosRoute =
+  AuthenticatedQuitamanyContatosRouteImport.update({
+    id: '/quitamany/contatos',
+    path: '/quitamany/contatos',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedConversaIdRoute = AuthenticatedConversaIdRouteImport.update({
-  id: '/conversa/$id',
-  path: '/conversa/$id',
-  getParentRoute: () => AuthenticatedRouteRoute,
+const ApiPublicMetaCallbackRoute = ApiPublicMetaCallbackRouteImport.update({
+  id: '/api/public/meta-callback',
+  path: '/api/public/meta-callback',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ApiPublicHooksWebhookInstagramRoute =
-  ApiPublicHooksWebhookInstagramRouteImport.update({
-    id: '/api/public/hooks/webhook-instagram',
-    path: '/api/public/hooks/webhook-instagram',
+const ApiPublicVersaoRoute = ApiPublicVersaoRouteImport.update({
+  id: '/api/public/versao',
+  path: '/api/public/versao',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedQuitamanyConversaIdRoute =
+  AuthenticatedQuitamanyConversaIdRouteImport.update({
+    id: '/quitamany/conversa/$id',
+    path: '/quitamany/conversa/$id',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const ApiPublicHooksPublicarPostsRoute =
+  ApiPublicHooksPublicarPostsRouteImport.update({
+    id: '/api/public/hooks/publicar-posts',
+    path: '/api/public/hooks/publicar-posts',
     getParentRoute: () => rootRouteImport,
   } as any)
 const ApiPublicHooksRenovarTokensRoute =
@@ -173,17 +179,11 @@ const ApiPublicHooksRenovarTokensRoute =
     path: '/api/public/hooks/renovar-tokens',
     getParentRoute: () => rootRouteImport,
   } as any)
-const ApiPublicHooksPublicarPostsRoute =
-  ApiPublicHooksPublicarPostsRouteImport.update({
-    id: '/api/public/hooks/publicar-posts',
-    path: '/api/public/hooks/publicar-posts',
+const ApiPublicHooksWebhookInstagramRoute =
+  ApiPublicHooksWebhookInstagramRouteImport.update({
+    id: '/api/public/hooks/webhook-instagram',
+    path: '/api/public/hooks/webhook-instagram',
     getParentRoute: () => rootRouteImport,
-  } as any)
-const AuthenticatedQuitamanyConversaIdRoute =
-  AuthenticatedQuitamanyConversaIdRouteImport.update({
-    id: '/quitamany/conversa/$id',
-    path: '/quitamany/conversa/$id',
-    getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -384,32 +384,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/termos': {
-      id: '/termos'
-      path: '/termos'
-      fullPath: '/termos'
-      preLoaderRoute: typeof TermosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacidade': {
-      id: '/privacidade'
-      path: '/privacidade'
-      fullPath: '/privacidade'
-      preLoaderRoute: typeof PrivacidadeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/exclusao-de-dados': {
-      id: '/exclusao-de-dados'
-      path: '/exclusao-de-dados'
-      fullPath: '/exclusao-de-dados'
-      preLoaderRoute: typeof ExclusaoDeDadosRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated': {
@@ -419,74 +398,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/recolor-image': {
-      id: '/api/recolor-image'
-      path: '/api/recolor-image'
-      fullPath: '/api/recolor-image'
-      preLoaderRoute: typeof ApiRecolorImageRouteImport
+    '/exclusao-de-dados': {
+      id: '/exclusao-de-dados'
+      path: '/exclusao-de-dados'
+      fullPath: '/exclusao-de-dados'
+      preLoaderRoute: typeof ExclusaoDeDadosRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/identify-objeto': {
-      id: '/api/identify-objeto'
-      path: '/api/identify-objeto'
-      fullPath: '/api/identify-objeto'
-      preLoaderRoute: typeof ApiIdentifyObjetoRouteImport
+    '/privacidade': {
+      id: '/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof PrivacidadeRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/painel': {
-      id: '/_authenticated/painel'
-      path: '/painel'
-      fullPath: '/painel'
-      preLoaderRoute: typeof AuthenticatedPainelRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
+    '/termos': {
+      id: '/termos'
+      path: '/termos'
+      fullPath: '/termos'
+      preLoaderRoute: typeof TermosRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_authenticated/novo': {
-      id: '/_authenticated/novo'
-      path: '/novo'
-      fullPath: '/novo'
-      preLoaderRoute: typeof AuthenticatedNovoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/historico': {
-      id: '/_authenticated/historico'
-      path: '/historico'
-      fullPath: '/historico'
-      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/gerar-fotos': {
-      id: '/_authenticated/gerar-fotos'
-      path: '/gerar-fotos'
-      fullPath: '/gerar-fotos'
-      preLoaderRoute: typeof AuthenticatedGerarFotosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/conversas': {
-      id: '/_authenticated/conversas'
-      path: '/conversas'
-      fullPath: '/conversas'
-      preLoaderRoute: typeof AuthenticatedConversasRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/contatos': {
-      id: '/_authenticated/contatos'
-      path: '/contatos'
-      fullPath: '/contatos'
-      preLoaderRoute: typeof AuthenticatedContatosRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/automacoes': {
-      id: '/_authenticated/automacoes'
-      path: '/automacoes'
-      fullPath: '/automacoes'
-      preLoaderRoute: typeof AuthenticatedAutomacoesRouteImport
+    '/_authenticated/agenda': {
+      id: '/_authenticated/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/ajustes': {
@@ -496,11 +440,74 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAjustesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/agenda': {
-      id: '/_authenticated/agenda'
-      path: '/agenda'
-      fullPath: '/agenda'
-      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+    '/_authenticated/automacoes': {
+      id: '/_authenticated/automacoes'
+      path: '/automacoes'
+      fullPath: '/automacoes'
+      preLoaderRoute: typeof AuthenticatedAutomacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/contatos': {
+      id: '/_authenticated/contatos'
+      path: '/contatos'
+      fullPath: '/contatos'
+      preLoaderRoute: typeof AuthenticatedContatosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conversas': {
+      id: '/_authenticated/conversas'
+      path: '/conversas'
+      fullPath: '/conversas'
+      preLoaderRoute: typeof AuthenticatedConversasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gerar-fotos': {
+      id: '/_authenticated/gerar-fotos'
+      path: '/gerar-fotos'
+      fullPath: '/gerar-fotos'
+      preLoaderRoute: typeof AuthenticatedGerarFotosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/novo': {
+      id: '/_authenticated/novo'
+      path: '/novo'
+      fullPath: '/novo'
+      preLoaderRoute: typeof AuthenticatedNovoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/painel': {
+      id: '/_authenticated/painel'
+      path: '/painel'
+      fullPath: '/painel'
+      preLoaderRoute: typeof AuthenticatedPainelRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/identify-objeto': {
+      id: '/api/identify-objeto'
+      path: '/api/identify-objeto'
+      fullPath: '/api/identify-objeto'
+      preLoaderRoute: typeof ApiIdentifyObjetoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/recolor-image': {
+      id: '/api/recolor-image'
+      path: '/api/recolor-image'
+      fullPath: '/api/recolor-image'
+      preLoaderRoute: typeof ApiRecolorImageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/conversa/$id': {
+      id: '/_authenticated/conversa/$id'
+      path: '/conversa/$id'
+      fullPath: '/conversa/$id'
+      preLoaderRoute: typeof AuthenticatedConversaIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/quitamany/': {
@@ -510,25 +517,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuitamanyIndexRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/versao': {
-      id: '/api/public/versao'
-      path: '/api/public/versao'
-      fullPath: '/api/public/versao'
-      preLoaderRoute: typeof ApiPublicVersaoRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/api/public/meta-callback': {
-      id: '/api/public/meta-callback'
-      path: '/api/public/meta-callback'
-      fullPath: '/api/public/meta-callback'
-      preLoaderRoute: typeof ApiPublicMetaCallbackRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/quitamany/contatos': {
-      id: '/_authenticated/quitamany/contatos'
-      path: '/quitamany/contatos'
-      fullPath: '/quitamany/contatos'
-      preLoaderRoute: typeof AuthenticatedQuitamanyContatosRouteImport
+    '/_authenticated/quitamany/ajustes': {
+      id: '/_authenticated/quitamany/ajustes'
+      path: '/quitamany/ajustes'
+      fullPath: '/quitamany/ajustes'
+      preLoaderRoute: typeof AuthenticatedQuitamanyAjustesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/quitamany/automacoes': {
@@ -538,25 +531,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedQuitamanyAutomacoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/quitamany/ajustes': {
-      id: '/_authenticated/quitamany/ajustes'
-      path: '/quitamany/ajustes'
-      fullPath: '/quitamany/ajustes'
-      preLoaderRoute: typeof AuthenticatedQuitamanyAjustesRouteImport
+    '/_authenticated/quitamany/contatos': {
+      id: '/_authenticated/quitamany/contatos'
+      path: '/quitamany/contatos'
+      fullPath: '/quitamany/contatos'
+      preLoaderRoute: typeof AuthenticatedQuitamanyContatosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/conversa/$id': {
-      id: '/_authenticated/conversa/$id'
-      path: '/conversa/$id'
-      fullPath: '/conversa/$id'
-      preLoaderRoute: typeof AuthenticatedConversaIdRouteImport
+    '/api/public/meta-callback': {
+      id: '/api/public/meta-callback'
+      path: '/api/public/meta-callback'
+      fullPath: '/api/public/meta-callback'
+      preLoaderRoute: typeof ApiPublicMetaCallbackRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/versao': {
+      id: '/api/public/versao'
+      path: '/api/public/versao'
+      fullPath: '/api/public/versao'
+      preLoaderRoute: typeof ApiPublicVersaoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/quitamany/conversa/$id': {
+      id: '/_authenticated/quitamany/conversa/$id'
+      path: '/quitamany/conversa/$id'
+      fullPath: '/quitamany/conversa/$id'
+      preLoaderRoute: typeof AuthenticatedQuitamanyConversaIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/api/public/hooks/webhook-instagram': {
-      id: '/api/public/hooks/webhook-instagram'
-      path: '/api/public/hooks/webhook-instagram'
-      fullPath: '/api/public/hooks/webhook-instagram'
-      preLoaderRoute: typeof ApiPublicHooksWebhookInstagramRouteImport
+    '/api/public/hooks/publicar-posts': {
+      id: '/api/public/hooks/publicar-posts'
+      path: '/api/public/hooks/publicar-posts'
+      fullPath: '/api/public/hooks/publicar-posts'
+      preLoaderRoute: typeof ApiPublicHooksPublicarPostsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/hooks/renovar-tokens': {
@@ -566,19 +573,12 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHooksRenovarTokensRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/public/hooks/publicar-posts': {
-      id: '/api/public/hooks/publicar-posts'
-      path: '/api/public/hooks/publicar-posts'
-      fullPath: '/api/public/hooks/publicar-posts'
-      preLoaderRoute: typeof ApiPublicHooksPublicarPostsRouteImport
+    '/api/public/hooks/webhook-instagram': {
+      id: '/api/public/hooks/webhook-instagram'
+      path: '/api/public/hooks/webhook-instagram'
+      fullPath: '/api/public/hooks/webhook-instagram'
+      preLoaderRoute: typeof ApiPublicHooksWebhookInstagramRouteImport
       parentRoute: typeof rootRouteImport
-    }
-    '/_authenticated/quitamany/conversa/$id': {
-      id: '/_authenticated/quitamany/conversa/$id'
-      path: '/quitamany/conversa/$id'
-      fullPath: '/quitamany/conversa/$id'
-      preLoaderRoute: typeof AuthenticatedQuitamanyConversaIdRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
     }
   }
 }

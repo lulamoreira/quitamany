@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { callGateway, jsonResponse, parseLooseJson, preflight } from "@/lib/ai-gateway.server";
+import { exigirEquipe } from "@/lib/exigir-equipe.server";
 
 interface IdentifyResult {
   objeto: string;
@@ -11,6 +12,8 @@ export const Route = createFileRoute("/api/identify-objeto")({
     handlers: {
       OPTIONS: async () => preflight(),
       POST: async ({ request }) => {
+        const bloqueio = await exigirEquipe(request);
+        if (bloqueio) return bloqueio;
         let imageBase64: unknown;
         try {
           ({ imageBase64 } = (await request.json()) as { imageBase64?: unknown });
