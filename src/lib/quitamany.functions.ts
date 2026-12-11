@@ -211,6 +211,7 @@ export const obterWebhookInfo = createServerFn({ method: "GET" })
     const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
     const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
+    const dono = await context.supabase.rpc("eh_dono_plataforma").then((r) => r.data === true, () => false);
     const token = process.env.WEBHOOK_VERIFY_TOKEN;
     const { data: cfg } = await (context.supabase as any)
       .from("ig_config")
@@ -219,7 +220,7 @@ export const obterWebhookInfo = createServerFn({ method: "GET" })
       .maybeSingle();
     return {
       ok: true as const,
-      verify_token: token ?? "",
+      verify_token: dono ? (token ?? "") : "",
       page_id: cfg?.page_id ?? "",
       ig_user_id: cfg?.ig_user_id ?? "",
       conta_username: cfg?.conta_username ?? "",
@@ -252,9 +253,10 @@ export const configurarWebhookMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { callback_url: string }) => d)
   .handler(async ({ data, context }) => {
-    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const { organizacaoDoUsuario, assertDonoPlataforma } = await import("@/lib/organizacao.server");
     const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
+    await assertDonoPlataforma(context.supabase);
     const sb: any = context.supabase;
 
     const appId = process.env.META_APP_ID;
@@ -304,9 +306,10 @@ export const configurarWebhookMeta = createServerFn({ method: "POST" })
 export const verificarStatusWebhook = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const { organizacaoDoUsuario, assertDonoPlataforma } = await import("@/lib/organizacao.server");
     const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
+    await assertDonoPlataforma(context.supabase);
     const sb: any = context.supabase;
 
     const appId = process.env.META_APP_ID;

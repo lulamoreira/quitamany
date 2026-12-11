@@ -189,6 +189,57 @@ export type Database = {
           },
         ]
       }
+      convites: {
+        Row: {
+          aceito_em: string | null
+          aceito_por: string | null
+          criado_em: string
+          criado_por: string
+          email: string
+          expira_em: string
+          id: string
+          nome_empresa: string | null
+          organizacao_id: string | null
+          papel: Database["public"]["Enums"]["app_role"]
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          aceito_em?: string | null
+          aceito_por?: string | null
+          criado_em?: string
+          criado_por?: string
+          email: string
+          expira_em?: string
+          id?: string
+          nome_empresa?: string | null
+          organizacao_id?: string | null
+          papel?: Database["public"]["Enums"]["app_role"]
+          token?: string
+        }
+        Update: {
+          aceito_em?: string | null
+          aceito_por?: string | null
+          criado_em?: string
+          criado_por?: string
+          email?: string
+          expira_em?: string
+          id?: string
+          nome_empresa?: string | null
+          organizacao_id?: string | null
+          papel?: Database["public"]["Enums"]["app_role"]
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "convites_organizacao_id_fkey"
+            columns: ["organizacao_id"]
+            isOneToOne: false
+            referencedRelation: "organizacoes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       eventos_webhook: {
         Row: {
           criado_em: string
@@ -615,10 +666,12 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      aceitar_convite: { Args: { _token: string }; Returns: string }
       current_role_of: {
         Args: { _user_id: string }
         Returns: Database["public"]["Enums"]["app_role"]
       }
+      eh_dono_plataforma: { Args: Record<PropertyKey, never>; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

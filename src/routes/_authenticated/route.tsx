@@ -1,5 +1,8 @@
 import { createFileRoute, Outlet, redirect, useLocation, useNavigate, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { toast } from "sonner";
+import { lerConvite, limparConvite } from "@/lib/convite";
 import {
   MessageCircle,
   Zap,
@@ -35,8 +38,34 @@ export const Route = createFileRoute("/_authenticated")({
   component: AuthenticatedLayout,
 });
 
+/** Aceita, uma única vez, o convite guardado no navegador. */
+function useAceitarConvite(): boolean {
+  const queryClient = useQueryClient();
+  const iniciado = useRef(false);
+  const [aceitando, setAceitando] = useState(() => lerConvite() !== null);
+
+  useEffect(() => {
+    const token = lerConvite();
+    if (!token || iniciado.current) return;
+    iniciado.current = true;
+    supabase.rpc("aceitar_convite", { _token: token }).then(async ({ error }) => {
+      limparConvite();
+      if (error) toast.error(error.message);
+      else {
+        await queryClient.invalidateQueries();
+        toast.success("Convite aceito!");
+      }
+      setAceitando(false);
+    });
+  }, [queryClient]);
+
+  return aceitando;
+}
+
 function AuthenticatedLayout() {
-  const { data: role, isLoading } = useMyRole();
+  const aceitandoConvite = useAceitarConvite();
+  const { data: role, isLoading: carregandoPapel } = useMyRole();
+  const isLoading = carregandoPapel || aceitandoConvite;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   // Telas de conversa gerenciam a própria altura (composer fixo) — sem rodapé/padding extra.
@@ -254,9 +283,9 @@ function PendingApproval() {
           <Clock className="h-8 w-8 text-muted-foreground" />
         </div>
         <div>
-          <h1 className="text-2xl font-semibold">Aguardando aprovação</h1>
+          <h1 className="text-2xl font-semibold">Você precisa de um convite</h1>
           <p className="mt-2 text-muted-foreground">
-            Sua conta foi criada! Um administrador precisa liberar seu acesso.
+            Sua conta foi criada, mas o QuitaMany funciona por convite. Abra o link de convite que você recebeu neste mesmo navegador.
           </p>
         </div>
         <Button variant="outline" onClick={handleSignOut}>

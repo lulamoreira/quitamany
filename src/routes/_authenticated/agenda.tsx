@@ -18,6 +18,7 @@ import { PostActions, StatusBadge } from "@/components/agenda/post-actions";
 import { useRealtimePosts } from "@/hooks/use-realtime-posts";
 import { BotaoAtualizar } from "@/components/agenda/botao-atualizar";
 import { ResumoUltimoErro } from "@/components/agenda/historico-tentativas";
+import { useDonoPlataforma } from "@/hooks/use-dono-plataforma";
 
 
 
@@ -37,6 +38,7 @@ function AgendaPage() {
   const [importando, setImportando] = useState(false);
   const queryClient = useQueryClient();
   const { conectado } = useRealtimePosts();
+  const { data: donoPlataforma } = useDonoPlataforma();
 
 
   async function importarCalendario() {
@@ -138,10 +140,12 @@ function AgendaPage() {
                 </button>
               </div>
               <BotaoAtualizar onAtualizar={() => refetch()} />
-              <Button variant="outline" size="sm" onClick={importarCalendario} disabled={importando}>
-                <FileDown className="mr-1.5 h-3.5 w-3.5" />
-                {importando ? "Importando…" : "Importar calendário"}
-              </Button>
+              {donoPlataforma && (
+                <Button variant="outline" size="sm" onClick={importarCalendario} disabled={importando}>
+                  <FileDown className="mr-1.5 h-3.5 w-3.5" />
+                  {importando ? "Importando…" : "Importar calendário"}
+                </Button>
+              )}
 
               <Button size="sm" onClick={() => navigate({ to: "/novo" })}>
                 <PlusCircle className="mr-1.5 h-3.5 w-3.5" /> Novo post
@@ -182,15 +186,17 @@ function AgendaPage() {
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <BotaoAtualizar onAtualizar={() => refetch()} somenteIcone />
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={importarCalendario}
-            disabled={importando}
-          >
-            <FileDown className="mr-2 h-4 w-4" />
-            {importando ? "Importando…" : "Importar calendário editorial"}
-          </Button>
+          {donoPlataforma && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={importarCalendario}
+              disabled={importando}
+            >
+              <FileDown className="mr-2 h-4 w-4" />
+              {importando ? "Importando…" : "Importar calendário editorial"}
+            </Button>
+          )}
         </div>
       </header>
 

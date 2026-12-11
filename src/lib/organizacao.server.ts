@@ -16,3 +16,8 @@ export async function configPorContaInstagram(igAccountId: string) {
   if (error) throw new Error(error.message);
   return data ?? null;
 }
+/** Recursos da plataforma (webhook do app Meta, conexão manual) só para o dono. */
+export async function assertDonoPlataforma(supabase: SupabaseClient<Database>): Promise<void> {
+  const { data, error } = await supabase.rpc("eh_dono_plataforma");
+  if (error || data !== true) throw new Error("Disponível apenas para o administrador da plataforma.");
+}

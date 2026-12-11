@@ -13,9 +13,10 @@ export const testarConexao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { ig_user_id: string; access_token: string }) => d)
   .handler(async ({ data, context }) => {
-    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const { organizacaoDoUsuario, assertDonoPlataforma } = await import("@/lib/organizacao.server");
     const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
+    await assertDonoPlataforma(context.supabase);
     const url = `${GRAPH}/${data.ig_user_id}?fields=username&access_token=${encodeURIComponent(data.access_token)}`;
     const resp = await fetch(url);
     const body = await resp.json();

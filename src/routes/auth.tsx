@@ -9,6 +9,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { FooterLinks } from "@/components/footer-links";
 import { toast } from "sonner";
 import { traduzirErroAuth } from "@/lib/auth-erros";
+import { guardarConviteDaUrl, lerConvite } from "@/lib/convite";
 import { Instagram, Loader2, Mail } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({
@@ -42,12 +43,18 @@ function AuthPage() {
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [convite, setConvite] = useState<string | null>(null);
 
   useEffect(() => {
+    guardarConviteDaUrl();
+    setConvite(lerConvite());
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) navigate({ to: "/painel" });
     });
   }, [navigate]);
+
+  const redirecionarPara = () =>
+    convite ? `${window.location.origin}/auth?convite=${convite}` : window.location.origin + "/";
 
   const handleGoogle = async () => {
     setLoading(true);
@@ -66,7 +73,7 @@ function AuthPage() {
     setLoading(true);
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin + "/" },
+      options: { emailRedirectTo: redirecionarPara() },
     });
     setLoading(false);
     if (error) return toast.error(traduzirErroAuth(error.message));
@@ -82,11 +89,11 @@ function AuthPage() {
         : await supabase.auth.signUp({
             email,
             password,
-            options: { emailRedirectTo: window.location.origin + "/" },
+            options: { emailRedirectTo: redirecionarPara() },
           });
     setLoading(false);
     if (error) return toast.error(traduzirErroAuth(error.message));
-    if (mode === "signup") toast.success("Conta criada! Aguarde aprovação do administrador.");
+    if (mode === "signup") toast.success("Conta criada!");
     navigate({ to: "/painel" });
   };
 
@@ -118,6 +125,11 @@ function AuthPage() {
         </div>
 
         <div className="mt-6 space-y-4">
+          {convite && (
+            <p role="status" className="rounded-xl bg-black/5 p-3 text-sm">
+              Você recebeu um convite. Entre ou crie sua conta com o mesmo e-mail que recebeu o convite.
+            </p>
+          )}
           <Button
             variant="outline"
             className="w-full rounded-full border-black/15 bg-white font-medium hover:bg-white/80"

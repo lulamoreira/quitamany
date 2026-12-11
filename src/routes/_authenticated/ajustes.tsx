@@ -4,6 +4,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyRole } from "@/hooks/use-role";
+import { useDonoPlataforma } from "@/hooks/use-dono-plataforma";
+import { ConvitesSection } from "@/components/ajustes/convites";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -55,6 +57,7 @@ function AjustesPage() {
   const { data: role } = useMyRole();
   const isDesktop = useIsDesktop();
   const isAdmin = role === "admin";
+  const { data: donoPlataforma } = useDonoPlataforma();
   const [tab, setTab] = useState<string>(isAdmin ? "conexao" : "conta");
 
   const conteudo = (
@@ -62,7 +65,7 @@ function AjustesPage() {
       <Tabs value={tab} onValueChange={setTab} className="w-full">
         <TabsList className="flex w-full flex-wrap">
           {isAdmin && <TabsTrigger value="conexao">Conexão</TabsTrigger>}
-          {isAdmin && <TabsTrigger value="webhook">Webhook</TabsTrigger>}
+          {isAdmin && donoPlataforma && <TabsTrigger value="webhook">Webhook</TabsTrigger>}
           {isAdmin && <TabsTrigger value="motor">Motor</TabsTrigger>}
           {isAdmin && <TabsTrigger value="equipe">Equipe</TabsTrigger>}
           <TabsTrigger value="conta">Conta</TabsTrigger>
@@ -71,10 +74,10 @@ function AjustesPage() {
         {isAdmin && (
           <TabsContent value="conexao" className="space-y-4">
             <ConexaoFacebookSection />
-            <ConexaoManualFallback />
+            {donoPlataforma && <ConexaoManualFallback />}
           </TabsContent>
         )}
-        {isAdmin && (
+        {isAdmin && donoPlataforma && (
           <TabsContent value="webhook">
             <WebhookSection />
           </TabsContent>
@@ -761,7 +764,6 @@ function MotorPublicacao() {
 
 function Equipe() {
   const qc = useQueryClient();
-  const [inviteEmail, setInviteEmail] = useState("");
   const [meuId, setMeuId] = useState<string | null>(null);
   const listar = useServerFn(listarEquipe);
 
@@ -784,17 +786,6 @@ function Equipe() {
     if (error) return toast.error(error.message);
     toast.success("Papel atualizado");
     qc.invalidateQueries({ queryKey: ["all-roles"] });
-  };
-
-  const convidar = async () => {
-    if (!inviteEmail) return;
-    const { error } = await supabase.auth.signInWithOtp({
-      email: inviteEmail,
-      options: { emailRedirectTo: window.location.origin + "/" },
-    });
-    if (error) return toast.error(error.message);
-    toast.success("Convite enviado por e-mail");
-    setInviteEmail("");
   };
 
   return (
@@ -847,14 +838,7 @@ function Equipe() {
             </div>
           ))}
         </div>
-        <div className="space-y-2 rounded-lg border p-3">
-          <Label htmlFor="invite">Convidar por e-mail</Label>
-          <div className="flex gap-2">
-            <Input id="invite" type="email" value={inviteEmail} onChange={(e) => setInviteEmail(e.target.value)} placeholder="nome@exemplo.com" />
-            <Button onClick={convidar}>Enviar</Button>
-          </div>
-          <p className="text-xs text-muted-foreground">Enviamos um link mágico. Depois aprove o novo usuário aqui.</p>
-        </div>
+        <ConvitesSection />
       </CardContent>
     </Card>
   );

@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { lerConvite } from "@/lib/convite";
 import { useEffect, useState } from "react";
 import {
   MessageCircle,
@@ -70,6 +71,15 @@ const displayStyle: React.CSSProperties = {
 
 function LandingPage() {
   const [logado, setLogado] = useState(false);
+  const navigate = useNavigate();
+
+  // Volta do login (ex.: Google) com convite guardado: segue para o painel aceitar.
+  useEffect(() => {
+    if (!lerConvite()) return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) navigate({ to: "/painel" });
+    });
+  }, [navigate]);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setLogado(!!data.session));

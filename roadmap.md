@@ -1,4 +1,6 @@
-# Fase 3 multi-empresa
-- [x] Aplicar uma migration com o SQL exato do anexo; parar em caso de erro.
-- [x] Atualizar somente o código da versão para 2026-12-11-mt-fase3 após sucesso.
-- [x] Conferir SQL idêntico, 10 policies restritivas, 9 defaults, unicidade e regras de arquivos; 17 testes existentes passaram e a versão respondeu corretamente.
+# Fase 4 multi-empresa (convites)
+- [x] Migration com o SQL exato do anexo.
+- [x] Servidor: restringir webhook/conexão manual ao dono da plataforma.
+- [x] Convite no navegador (login, landing, aceite automático, tela sem convite).
+- [x] Ajustes: convites de equipe e de empresa nova; Agenda: importar só para o dono.
+- [x] Versão 2026-12-11-mt-fase4; typecheck e 18 testes ok.

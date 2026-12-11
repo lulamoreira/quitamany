@@ -168,3 +168,15 @@ describe("Publicações somadas e mensagem rejeitada", () => {
     expect(calls.find(q => q.table === "eventos_webhook" && q.value.tipo === "erro_envio_dm")?.value.organizacao_id).toBe(ORG_B);
   });
 });
+
+describe("Dono da plataforma", () => {
+  test("libera só quando o RPC responde true", async () => {
+    const { assertDonoPlataforma } = await import("../src/lib/organizacao.server.ts");
+    const rpc = mock(async () => ({ data: true, error: null }));
+    await assertDonoPlataforma({ rpc });
+    expect(rpc).toHaveBeenCalledWith("eh_dono_plataforma");
+    for (const response of [{ data: false, error: null }, { data: true, error: { message: "x" } }]) {
+      await expect(assertDonoPlataforma({ rpc: async () => response })).rejects.toThrow("Disponível apenas para o administrador da plataforma.");
+    }
+  });
+});
