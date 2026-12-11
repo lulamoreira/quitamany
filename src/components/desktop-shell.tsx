@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useMyRole } from "@/hooks/use-role";
+import { useDonoPlataforma } from "@/hooks/use-dono-plataforma";
 import { useContaInstagram } from "@/hooks/use-conta-instagram";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
@@ -25,7 +26,7 @@ import { NotificationBell } from "@/components/notification-bell";
 
 
 
-type Item = { to: string; label: string; icon: typeof CalendarDays; exact?: boolean };
+type Item = { to: string; label: string; icon: typeof CalendarDays; exact?: boolean; soDono?: boolean };
 
 const SECTIONS: Array<{ title: string | null; items: Item[] }> = [
   {
@@ -37,7 +38,7 @@ const SECTIONS: Array<{ title: string | null; items: Item[] }> = [
     items: [
       { to: "/agenda", label: "Agenda", icon: CalendarDays },
       { to: "/novo", label: "Novo post", icon: PlusCircle },
-      { to: "/gerar-fotos", label: "Fotos com IA", icon: Sparkles },
+      { to: "/gerar-fotos", label: "Fotos com IA", icon: Sparkles, soDono: true },
       { to: "/historico", label: "Histórico", icon: Clock },
     ],
   },
@@ -58,6 +59,7 @@ const BOTTOM_ITEMS: Item[] = [{ to: "/ajustes", label: "Ajustes", icon: Settings
  * Persistência do estado colapsado em localStorage. Atalho [ para toggle.
  */
 export function DesktopShell({ children }: { children: React.ReactNode }) {
+  const { data: ehDono } = useDonoPlataforma();
   const [collapsed, setCollapsed] = useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     return window.localStorage.getItem("desktop-sidebar-collapsed") === "1";
@@ -154,7 +156,7 @@ export function DesktopShell({ children }: { children: React.ReactNode }) {
                 </p>
               )}
               <ul className="space-y-0.5">
-                {sec.items.map((it) => {
+                {sec.items.filter((it) => !it.soDono || ehDono === true).map((it) => {
                   const active = isActive(it);
                   const Icon = it.icon;
                   return (

@@ -14,3 +14,4 @@
 - Scope publication and verification to each configuration's organization; cron processes all configurations independently, while manual actions process only the caller's organization.
 - Database tenant isolation uses restrictive policies alongside existing role policies; keep public media links separate from organization-scoped file listing so published media remains accessible.
 - Entry is invite-only: `convites` + `aceitar_convite` RPC; the invite token is kept in localStorage (`src/lib/convite.ts`) across login and accepted once in the authenticated layout. Platform-only features check `eh_dono_plataforma` (server: `assertDonoPlataforma`; UI: `useDonoPlataforma`).
+- Fase 5: IA só para o dono da plataforma até haver créditos pagos (exigirEquipe + assertDonoPlataforma + UI via useDonoPlataforma).

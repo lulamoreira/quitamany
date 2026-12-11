@@ -180,3 +180,14 @@ describe("Dono da plataforma", () => {
     }
   });
 });
+
+describe("Fase 5: IA só para o dono da plataforma", () => {
+  test("exigir-equipe referencia eh_dono_plataforma", async () => {
+    const src = await Bun.file("src/lib/exigir-equipe.server.ts").text();
+    expect(src).toContain('rpc("eh_dono_plataforma")');
+  });
+  test("criarRascunhoDeImagens chama assertDonoPlataforma", async () => {
+    const src = await Bun.file("src/lib/fotos-ia.functions.ts").text();
+    expect(src).toContain("await assertDonoPlataforma(context.supabase)");
+  });
+});

@@ -1,3 +1,4 @@
+import { useDonoPlataforma } from "@/hooks/use-dono-plataforma";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -49,7 +50,7 @@ export const Route = createFileRoute("/_authenticated/gerar-fotos")({
       },
     ],
   }),
-  component: GerarFotos,
+  component: GerarFotosGuard,
 });
 
 const MAX_COLORS = 12;
@@ -138,6 +139,28 @@ function ehHex(valor: string): boolean {
 }
 
 // ── componente ────────────────────────────────────────────────────────────────
+function GerarFotosGuard() {
+  const { data: ehDono, isLoading } = useDonoPlataforma();
+  if (isLoading) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center" aria-busy="true">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" aria-label="Carregando" />
+      </div>
+    );
+  }
+  if (ehDono !== true) {
+    return (
+      <div className="mx-auto max-w-md p-4 pt-10">
+        <div className="rounded-2xl border bg-card p-6 text-center shadow-sm">
+          <Sparkles className="mx-auto mb-3 h-8 w-8 text-primary" aria-hidden="true" />
+          <p className="font-medium text-foreground">Fotos com IA estará disponível nos planos pagos. Em breve!</p>
+        </div>
+      </div>
+    );
+  }
+  return <GerarFotos />;
+}
+
 function GerarFotos() {
   const navigate = useNavigate();
   const criarRascunho = useServerFn(criarRascunhoDeImagens);

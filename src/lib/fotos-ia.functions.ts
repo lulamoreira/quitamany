@@ -17,7 +17,8 @@ export const criarRascunhoDeImagens = createServerFn({ method: "POST" })
     return { urls };
   })
   .handler(async ({ data, context }) => {
-    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const { organizacaoDoUsuario, assertDonoPlataforma } = await import("@/lib/organizacao.server");
+    await assertDonoPlataforma(context.supabase);
     const org = await organizacaoDoUsuario(context.supabase);
     const tipo_midia = data.urls.length === 1 ? "imagem" : "carrossel";
     const { data: row, error } = await context.supabase
