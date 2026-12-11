@@ -15,6 +15,13 @@
       "when": 1796995864730,
       "tag": "0001_mt_fase2_sync_membros",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796998473850,
+      "tag": "0002_mt_fase3_isolamento",
+      "breakpoints": true
     }
   ]
 }

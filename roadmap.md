@@ -1,5 +1,4 @@
-# Fase 2 multi-empresa
-- [x] Aplicar a sincronização de membros exatamente como enviada.
-- [x] Vincular webhook, robô e conexão Meta à empresa correta.
-- [x] Vincular publicação, verificação, tentativas e funções autenticadas à empresa.
-- [x] Validar isolamento com testes, conferir erros e atualizar a versão.
+# Fase 3 multi-empresa
+- [x] Aplicar uma migration com o SQL exato do anexo; parar em caso de erro.
+- [x] Atualizar somente o código da versão para 2026-12-11-mt-fase3 após sucesso.
+- [x] Conferir SQL idêntico, 10 policies restritivas, 9 defaults, unicidade e regras de arquivos; 17 testes existentes passaram e a versão respondeu corretamente.

@@ -12,3 +12,4 @@
 ## Organization-aware server processing
 - Resolve authenticated organization IDs through the user's `minha_organizacao` RPC; resolve signed Instagram webhook entries through their exact Instagram account ID, so server processing never assumes a singleton connection.
 - Scope publication and verification to each configuration's organization; cron processes all configurations independently, while manual actions process only the caller's organization.
+- Database tenant isolation uses restrictive policies alongside existing role policies; keep public media links separate from organization-scoped file listing so published media remains accessible.
