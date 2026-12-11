@@ -17,10 +17,13 @@ export const criarRascunhoDeImagens = createServerFn({ method: "POST" })
     return { urls };
   })
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const tipo_midia = data.urls.length === 1 ? "imagem" : "carrossel";
     const { data: row, error } = await context.supabase
       .from("posts_agendados")
       .insert({
+        organizacao_id: org,
         status: "rascunho",
         tipo_midia,
         midia_itens: data.urls.map((url) => ({ url })),

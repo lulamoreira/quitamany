@@ -19,7 +19,11 @@ export async function registrarTentativa(
   },
 ): Promise<void> {
   try {
+    const { data: post, error } = await supabaseAdmin.from("posts_agendados")
+      .select("organizacao_id").eq("id", input.postId).maybeSingle();
+    if (error || !post?.organizacao_id) return;
     await supabaseAdmin.from("post_tentativas").insert({
+      organizacao_id: post.organizacao_id,
       post_id: input.postId,
       evento: input.evento,
       etapa: input.etapa ?? null,

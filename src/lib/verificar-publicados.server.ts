@@ -89,7 +89,7 @@ function pareceObjetoInexistente(err: unknown): boolean {
 
 }
 
-export async function verificarPublicados(): Promise<ResumoVerificacao> {
+export async function verificarPublicados(organizacaoId?: string): Promise<ResumoVerificacao> {
   const resumo: ResumoVerificacao = {
     verificados: 0,
     removidos: 0,
@@ -100,16 +100,15 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-  const { data: cfg } = await supabaseAdmin
-    .from("ig_config")
-    .select("access_token")
-    .limit(1)
-    .maybeSingle();
-  if (!cfg?.access_token) {
+  let consulta = supabaseAdmin.from("ig_config").select("access_token, organizacao_id");
+  if (organizacaoId) consulta = consulta.eq("organizacao_id", organizacaoId);
+  const { data: configs } = await consulta;
+  if (!configs?.length) {
     resumo.erros.push("Sem configuração Meta salva");
     return resumo;
   }
-
+  for (const cfg of configs) {
+    try {
   // Ordem estável: verificados há mais tempo primeiro; nulos entram na frente.
   // Lote pequeno e fixo — não há risco de passar de 1000 linhas.
   //
@@ -120,6 +119,7 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
   const { data: posts, error } = await supabaseAdmin
     .from("posts_agendados")
     .select("id, instagram_media_id, media_id, verificado_em")
+    .eq("organizacao_id", cfg.organizacao_id)
     .eq("status", "publicado")
     .eq("removido_no_instagram", false)
     .or("instagram_media_id.not.is.null,media_id.not.is.null")
@@ -129,7 +129,7 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
 
   if (error) {
     resumo.erros.push(error.message);
-    return resumo;
+    continue;
   }
 
   const agora = new Date().toISOString();
@@ -170,7 +170,7 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
         const { error: updErr } = await supabaseAdmin
           .from("posts_agendados")
           .update({ removido_no_instagram: true, verificado_em: agora })
-          .eq("id", p.id);
+          .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
         if (updErr) resumo.erros.push(updErr.message);
         else {
           const { registrarTentativa } = await import("@/lib/tentativas.server");
@@ -210,7 +210,7 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
           ...(p.instagram_media_id ? {} : { instagram_media_id: mediaId }),
           ...(temAlguma ? { ...metricas, metricas_em: agora } : {}),
         })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       if (updErr) resumo.erros.push(updErr.message);
       else {
         resumo.verificados++;
@@ -219,6 +219,10 @@ export async function verificarPublicados(): Promise<ResumoVerificacao> {
     }
   }
 
+    } catch (error) {
+      resumo.erros.push(error instanceof Error ? error.message : "Falha na verificação");
+    }
+  }
   resumo.erros = resumo.erros.slice(0, 5);
   return resumo;
 }

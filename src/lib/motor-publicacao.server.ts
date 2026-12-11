@@ -89,7 +89,7 @@ async function processarFotos(
     await supabaseAdmin
       .from("posts_agendados")
       .update({ status: "processando", container_id: r.id })
-      .eq("id", p.id);
+      .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
     return { tokenExpired: false };
   }
 
@@ -153,7 +153,7 @@ async function processarFotos(
   await supabaseAdmin
     .from("posts_agendados")
     .update({ status: "processando", container_id: pai.id })
-    .eq("id", p.id);
+    .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
   return { tokenExpired: false };
 }
 
@@ -161,6 +161,7 @@ async function faseA(supabaseAdmin: any, cfg: any) {
   const { data: posts } = await supabaseAdmin
     .from("posts_agendados")
     .select("*")
+    .eq("organizacao_id", cfg.organizacao_id)
     .eq("status", "agendado")
     .lte("agendado_para", new Date().toISOString())
     .limit(10);
@@ -186,7 +187,7 @@ async function faseA(supabaseAdmin: any, cfg: any) {
       await supabaseAdmin
         .from("posts_agendados")
         .update({ status: "erro", erro_msg: "Vídeo ausente" })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       await registrarTentativa(supabaseAdmin, {
         postId: p.id,
         evento: "falha",
@@ -210,7 +211,7 @@ async function faseA(supabaseAdmin: any, cfg: any) {
       await supabaseAdmin
         .from("posts_agendados")
         .update({ status: "erro", erro_msg: "Token expirado" })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       await registrarTentativa(supabaseAdmin, {
         postId: p.id,
         evento: "falha",
@@ -224,7 +225,7 @@ async function faseA(supabaseAdmin: any, cfg: any) {
       await supabaseAdmin
         .from("posts_agendados")
         .update({ status: "erro", erro_msg: body.error?.message || "Falha ao criar container" })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       await registrarTentativa(supabaseAdmin, {
         postId: p.id,
         evento: "falha",
@@ -237,7 +238,7 @@ async function faseA(supabaseAdmin: any, cfg: any) {
     await supabaseAdmin
       .from("posts_agendados")
       .update({ status: "processando", container_id: body.id })
-      .eq("id", p.id);
+      .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
   }
   return { processados: posts.length, tokenExpired };
 }
@@ -246,6 +247,7 @@ async function faseB(supabaseAdmin: any, cfg: any) {
   const { data: posts } = await supabaseAdmin
     .from("posts_agendados")
     .select("*")
+    .eq("organizacao_id", cfg.organizacao_id)
     .eq("status", "processando")
     .not("container_id", "is", null)
     .limit(10);
@@ -275,7 +277,7 @@ async function faseB(supabaseAdmin: any, cfg: any) {
           await supabaseAdmin
             .from("posts_agendados")
             .update({ status: "erro", erro_msg: pubBody.error?.message || "Falha ao publicar" })
-            .eq("id", p.id);
+            .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
           await registrarTentativa(supabaseAdmin, {
             postId: p.id,
             evento: "falha",
@@ -313,7 +315,7 @@ async function faseB(supabaseAdmin: any, cfg: any) {
           instagram_permalink: permalink,
           publicado_em: new Date().toISOString(),
         })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       await registrarTentativa(supabaseAdmin, {
         postId: p.id,
         evento: "publicado",
@@ -326,7 +328,7 @@ async function faseB(supabaseAdmin: any, cfg: any) {
       await supabaseAdmin
         .from("posts_agendados")
         .update({ status: "erro", erro_msg: "Instagram rejeitou o vídeo" })
-        .eq("id", p.id);
+        .eq("organizacao_id", cfg.organizacao_id).eq("id", p.id);
       await registrarTentativa(supabaseAdmin, {
         postId: p.id,
         evento: "falha",
@@ -339,20 +341,36 @@ async function faseB(supabaseAdmin: any, cfg: any) {
   return { publicados, tokenExpired };
 }
 
-export async function executarMotor() {
+export async function executarMotor(organizacaoId?: string) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: cfg } = await supabaseAdmin.from("ig_config").select("*").limit(1).maybeSingle();
-  if (!cfg) return { ok: false as const, error: "Sem configuração Meta" };
-  const a = await faseA(supabaseAdmin, cfg);
-  const b = await faseB(supabaseAdmin, cfg);
+  let consulta = supabaseAdmin.from("ig_config").select("*");
+  if (organizacaoId) consulta = consulta.eq("organizacao_id", organizacaoId);
+  const { data: configs } = await consulta;
+  if (!configs?.length) return { ok: false as const, error: "Sem configuração Meta" };
+  const a = { processados: 0, tokenExpired: false };
+  const b = { publicados: 0, tokenExpired: false };
   const executado_em = new Date().toISOString();
-  const result = { ok: true as const, a, b, executado_em };
-  await supabaseAdmin
-    .from("ig_config")
-    .update({
-      ultima_execucao_motor: executado_em,
-      ultima_execucao_resultado: result as any,
-    })
-    .eq("id", (cfg as any).id);
-  return result;
+  for (const cfg of configs) {
+    let resultado;
+    try {
+      const faseAResultado = await faseA(supabaseAdmin, cfg);
+      a.processados += faseAResultado.processados;
+      a.tokenExpired ||= faseAResultado.tokenExpired ?? false;
+      const faseBResultado = await faseB(supabaseAdmin, cfg);
+      b.publicados += faseBResultado.publicados;
+      b.tokenExpired ||= faseBResultado.tokenExpired ?? false;
+      resultado = { ok: true, a: faseAResultado, b: faseBResultado, executado_em };
+    } catch (error) {
+      resultado = { ok: false, error: error instanceof Error ? error.message : "Falha no motor", executado_em };
+    }
+    try {
+      await supabaseAdmin.from("ig_config").update({
+        ultima_execucao_motor: executado_em,
+        ultima_execucao_resultado: resultado,
+      }).eq("id", cfg.id);
+    } catch (error) {
+      console.error("Falha ao registrar execução do motor:", error);
+    }
+  }
+  return { ok: true as const, a, b, executado_em };
 }

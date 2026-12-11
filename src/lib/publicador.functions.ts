@@ -13,6 +13,8 @@ export const testarConexao = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { ig_user_id: string; access_token: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const url = `${GRAPH}/${data.ig_user_id}?fields=username&access_token=${encodeURIComponent(data.access_token)}`;
     const resp = await fetch(url);
@@ -22,8 +24,9 @@ export const testarConexao = createServerFn({ method: "POST" })
     }
     const conta_username = body.username as string;
     // Upsert single-row config: delete existing then insert
-    await context.supabase.from("ig_config").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+    await context.supabase.from("ig_config").delete().eq("organizacao_id", org);
     const { error } = await context.supabase.from("ig_config").insert({
+      organizacao_id: org,
       ig_user_id: data.ig_user_id,
       access_token: data.access_token,
       conta_username,
@@ -37,8 +40,10 @@ export const testarConexao = createServerFn({ method: "POST" })
 export const renovarToken = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
-    const { data: cfg } = await context.supabase.from("ig_config").select("*").limit(1).single();
+    const { data: cfg } = await context.supabase.from("ig_config").select("*").eq("organizacao_id", org).limit(1).single();
     if (!cfg) return { ok: false as const, error: "Sem configuração salva" };
     const appId = process.env.META_APP_ID;
     const appSecret = process.env.META_APP_SECRET;
@@ -52,7 +57,7 @@ export const renovarToken = createServerFn({ method: "POST" })
     await context.supabase
       .from("ig_config")
       .update({ access_token: body.access_token, token_gerado_em: new Date().toISOString() })
-      .eq("id", cfg.id);
+      .eq("organizacao_id", org).eq("id", cfg.id);
     return { ok: true as const };
   });
 
@@ -61,10 +66,12 @@ export const publicarAgora = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { id: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const { error } = await context.supabase
       .from("posts_agendados")
       .update({ status: "agendado", agendado_para: new Date().toISOString() })
-      .eq("id", data.id);
+      .eq("organizacao_id", org).eq("id", data.id);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
   });
@@ -73,17 +80,21 @@ export const publicarAgora = createServerFn({ method: "POST" })
 export const executarMotorAgora = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const { executarMotor } = await import("./motor-publicacao.server");
-    return await executarMotor();
+    return await executarMotor(org);
   });
 
 // Verifica manualmente se os posts publicados ainda existem no Instagram.
 export const verificarPublicacoes = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async () => {
+  .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const { verificarPublicados } = await import("./verificar-publicados.server");
-    return await verificarPublicados();
+    return await verificarPublicados(org);
   });
 
 
@@ -92,14 +103,17 @@ export const verificarPublicacoes = createServerFn({ method: "POST" })
 export const recuperarPermalinks = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
-    const { data: cfg } = await context.supabase.from("ig_config").select("access_token").limit(1).maybeSingle();
+    const { data: cfg } = await context.supabase.from("ig_config").select("access_token").eq("organizacao_id", org).limit(1).maybeSingle();
     if (!cfg?.access_token) return { ok: false as const, error: "Sem configuração Meta" };
 
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: posts, error } = await supabaseAdmin
       .from("posts_agendados")
       .select("id, media_id, instagram_media_id")
+      .eq("organizacao_id", org)
       .eq("status", "publicado")
       .is("instagram_permalink", null);
     if (error) return { ok: false as const, error: error.message };
@@ -130,7 +144,7 @@ export const recuperarPermalinks = createServerFn({ method: "POST" })
             instagram_permalink: body.permalink,
             permalink: body.permalink,
           })
-          .eq("id", p.id);
+          .eq("organizacao_id", org).eq("id", p.id);
         if (updErr) {
           falhas++;
           erros.push(updErr.message);

@@ -82,6 +82,7 @@ export async function finalizarConexaoMeta(
   userAccessToken: string,
   pagina: Pagina,
   redirect_uri: string,
+  organizacaoId: string,
 ): Promise<{ ok: true; username: string; webhook: { etapa1: any; etapa2: any } } | { ok: false; error: string }> {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
@@ -106,9 +107,16 @@ export async function finalizarConexaoMeta(
   );
   const username = rUser.json?.username ?? null;
 
-  // Upsert em ig_config (linha única)
-  await (supabaseAdmin as any).from("ig_config").delete().neq("id", "00000000-0000-0000-0000-000000000000");
+  const { data: outraConta, error: consultaErro } = await supabaseAdmin.from("ig_config")
+    .select("id").eq("ig_user_id", igAccountId).neq("organizacao_id", organizacaoId).limit(1).maybeSingle();
+  if (consultaErro) return { ok: false, error: consultaErro.message };
+  if (outraConta) return { ok: false, error: "Esta conta do Instagram já está conectada a outra empresa no QuitaMany." };
+
+  // Substitui somente a conexão desta empresa.
+  const { error: deleteErro } = await supabaseAdmin.from("ig_config").delete().eq("organizacao_id", organizacaoId);
+  if (deleteErro) return { ok: false, error: deleteErro.message };
   const { error: insErr } = await (supabaseAdmin as any).from("ig_config").insert({
+    organizacao_id: organizacaoId,
     ig_user_id: igAccountId,
     access_token: userAccessToken,
     page_access_token: pageAccessToken,

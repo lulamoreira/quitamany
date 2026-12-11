@@ -84,6 +84,11 @@ export const Route = createFileRoute("/api/public/hooks/webhook-instagram")({
         try {
           const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
+          const { configPorContaInstagram } = await import("@/lib/organizacao.server");
+          const primeiraEntry = body?.entry?.[0];
+          const cfg = primeiraEntry ? await configPorContaInstagram(String(primeiraEntry.id)) : null;
+          const empresa = cfg ? { organizacao_id: cfg.organizacao_id } : {};
+
           // 4) Gravar SEMPRE o evento bruto recebido (auditoria)
           const insertedIds: string[] = [];
           if (eventoIds.length > 0) {
@@ -101,6 +106,7 @@ export const Route = createFileRoute("/api/public/hooks/webhook-instagram")({
             }
 
             const linhas = novosIds.map((id) => ({
+              ...empresa,
               tipo: "webhook_recebido",
               evento_id: id,
               payload: body as any,
@@ -117,6 +123,7 @@ export const Route = createFileRoute("/api/public/hooks/webhook-instagram")({
               }
               // grava um evento de erro genérico e retorna 200
               await (supabaseAdmin as any).from("eventos_webhook").insert({
+                ...empresa,
                 tipo: "erro_insert",
                 payload: body as any,
                 processado: false,
@@ -128,6 +135,7 @@ export const Route = createFileRoute("/api/public/hooks/webhook-instagram")({
           } else {
             // Sem evento_id extraível: apenas registra o payload bruto
             await (supabaseAdmin as any).from("eventos_webhook").insert({
+              ...empresa,
               tipo: "webhook_recebido",
               payload: body as any,
               processado: false,
@@ -156,6 +164,7 @@ export const Route = createFileRoute("/api/public/hooks/webhook-instagram")({
                 .in("id", insertedIds);
             } else {
               await (supabaseAdmin as any).from("eventos_webhook").insert({
+                ...empresa,
                 tipo: "erro_processamento",
                 payload: body as any,
                 processado: false,

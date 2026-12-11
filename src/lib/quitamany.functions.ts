@@ -23,6 +23,8 @@ export const iniciarConexaoMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { origin: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const appId = process.env.META_APP_ID;
     if (!appId) return { ok: false as const, error: "META_APP_ID não configurado" };
@@ -36,6 +38,7 @@ export const iniciarConexaoMeta = createServerFn({ method: "POST" })
       criado_por: context.userId,
       redirect_uri,
       status: "aguardando",
+      organizacao_id: org,
     });
     if (error) return { ok: false as const, error: error.message };
 
@@ -54,6 +57,8 @@ export const obterEstadoMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { state: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: row } = await (supabaseAdmin as any)
@@ -61,6 +66,7 @@ export const obterEstadoMeta = createServerFn({ method: "POST" })
       .select("*")
       .eq("state", data.state)
       .eq("criado_por", context.userId)
+      .eq("organizacao_id", org)
       .maybeSingle();
     if (!row) return { ok: false as const, error: "State inválido ou expirado" };
     return {
@@ -76,6 +82,8 @@ export const escolherPaginaMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { state: string; page_id: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { finalizarConexaoMeta } = await import("./meta-oauth.server");
@@ -84,13 +92,14 @@ export const escolherPaginaMeta = createServerFn({ method: "POST" })
       .select("*")
       .eq("state", data.state)
       .eq("criado_por", context.userId)
+      .eq("organizacao_id", org)
       .maybeSingle();
     if (!row) return { ok: false as const, error: "State inválido" };
     if (!row.access_token) return { ok: false as const, error: "Token indisponível" };
     const paginas = (row.paginas ?? []) as Array<{ id: string; access_token?: string; name?: string }>;
     const escolhida = paginas.find((p) => p.id === data.page_id);
     if (!escolhida) return { ok: false as const, error: "Página não encontrada na lista" };
-    const res = await finalizarConexaoMeta(row.access_token, escolhida, row.redirect_uri);
+    const res = await finalizarConexaoMeta(row.access_token, escolhida, row.redirect_uri, row.organizacao_id);
     await (supabaseAdmin as any)
       .from("meta_oauth_states")
       .update({ status: res.ok ? "conectado" : "erro", erro: res.ok ? null : res.error, consumido_em: new Date().toISOString() })
@@ -105,11 +114,13 @@ export const enviarMensagem = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { conversa_id: string; texto: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const sb: any = context.supabase;
     const { data: conv } = await sb
       .from("conversas")
-      .select("id, contato_id, janela_expira_em")
-      .eq("id", data.conversa_id)
+      .select("id, contato_id, janela_expira_em, organizacao_id")
+      .eq("organizacao_id", org).eq("id", data.conversa_id)
       .single();
     if (!conv) return { ok: false as const, error: "Conversa não encontrada" };
 
@@ -122,7 +133,7 @@ export const enviarMensagem = createServerFn({ method: "POST" })
 
     const { data: cfg } = await sb
       .from("ig_config")
-      .select("id, ig_user_id, access_token, page_id, page_access_token")
+      .select("id, ig_user_id, access_token, page_id, page_access_token").eq("organizacao_id", conv.organizacao_id)
       .limit(1)
       .maybeSingle();
     if (!cfg) return { ok: false as const, error: "Conexão Meta não configurada" };
@@ -140,7 +151,7 @@ export const enviarMensagem = createServerFn({ method: "POST" })
       }
       pageToken = jTok.access_token as string;
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-      await (supabaseAdmin as any).from("ig_config").update({ page_access_token: pageToken }).eq("id", cfg.id);
+      await (supabaseAdmin as any).from("ig_config").update({ page_access_token: pageToken }).eq("organizacao_id", org).eq("id", cfg.id);
     }
 
     const url = `${GRAPH}/${cfg.page_id}/messages?access_token=${encodeURIComponent(pageToken)}`;
@@ -156,6 +167,7 @@ export const enviarMensagem = createServerFn({ method: "POST" })
     }
 
     await sb.from("mensagens").insert({
+      organizacao_id: conv.organizacao_id,
       conversa_id: conv.id,
       direcao: "enviada",
       texto: data.texto,
@@ -174,8 +186,10 @@ export const marcarLida = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { conversa_id: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const sb: any = context.supabase;
-    await sb.from("conversas").update({ nao_lidas: 0 }).eq("id", data.conversa_id);
+    await sb.from("conversas").update({ nao_lidas: 0 }).eq("organizacao_id", org).eq("id", data.conversa_id);
     return { ok: true as const };
   });
 
@@ -183,8 +197,10 @@ export const alterarModo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { conversa_id: string; modo: "automatico" | "humano" }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     const sb: any = context.supabase;
-    const { error } = await sb.from("conversas").update({ modo: data.modo }).eq("id", data.conversa_id);
+    const { error } = await sb.from("conversas").update({ modo: data.modo }).eq("organizacao_id", org).eq("id", data.conversa_id);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
   });
@@ -192,11 +208,13 @@ export const alterarModo = createServerFn({ method: "POST" })
 export const obterWebhookInfo = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const token = process.env.WEBHOOK_VERIFY_TOKEN;
     const { data: cfg } = await (context.supabase as any)
       .from("ig_config")
-      .select("page_id, ig_user_id, conta_username")
+      .select("page_id, ig_user_id, conta_username").eq("organizacao_id", org)
       .limit(1)
       .maybeSingle();
     return {
@@ -212,11 +230,13 @@ export const salvarPageId = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { page_id: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const sb: any = context.supabase;
-    const { data: cfg } = await sb.from("ig_config").select("id").limit(1).maybeSingle();
+    const { data: cfg } = await sb.from("ig_config").select("id").eq("organizacao_id", org).limit(1).maybeSingle();
     if (!cfg) return { ok: false as const, error: "Configure a conexão Meta antes." };
-    const { error } = await sb.from("ig_config").update({ page_id: data.page_id }).eq("id", cfg.id);
+    const { error } = await sb.from("ig_config").update({ page_id: data.page_id }).eq("organizacao_id", org).eq("id", cfg.id);
     if (error) return { ok: false as const, error: error.message };
     return { ok: true as const };
   });
@@ -232,6 +252,8 @@ export const configurarWebhookMeta = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: { callback_url: string }) => d)
   .handler(async ({ data, context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const sb: any = context.supabase;
 
@@ -241,7 +263,7 @@ export const configurarWebhookMeta = createServerFn({ method: "POST" })
     if (!appId || !appSecret) return { ok: false as const, error: "META_APP_ID/META_APP_SECRET não configurados." };
     if (!verifyToken) return { ok: false as const, error: "WEBHOOK_VERIFY_TOKEN não configurado." };
 
-    const { data: cfg } = await sb.from("ig_config").select("page_id, access_token").limit(1).maybeSingle();
+    const { data: cfg } = await sb.from("ig_config").select("page_id, access_token").eq("organizacao_id", org).limit(1).maybeSingle();
     if (!cfg?.page_id) return { ok: false as const, error: "Preencha o Page ID em Ajustes antes de configurar." };
     if (!cfg?.access_token) return { ok: false as const, error: "Conexão Meta não configurada." };
 
@@ -282,6 +304,8 @@ export const configurarWebhookMeta = createServerFn({ method: "POST" })
 export const verificarStatusWebhook = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    const { organizacaoDoUsuario } = await import("@/lib/organizacao.server");
+    const org = await organizacaoDoUsuario(context.supabase);
     await assertAdmin(context.supabase, context.userId);
     const sb: any = context.supabase;
 
@@ -289,7 +313,7 @@ export const verificarStatusWebhook = createServerFn({ method: "GET" })
     const appSecret = process.env.META_APP_SECRET;
     if (!appId || !appSecret) return { ok: false as const, error: "META_APP_ID/META_APP_SECRET não configurados." };
 
-    const { data: cfg } = await sb.from("ig_config").select("page_id, access_token").limit(1).maybeSingle();
+    const { data: cfg } = await sb.from("ig_config").select("page_id, access_token").eq("organizacao_id", org).limit(1).maybeSingle();
     const appToken = `${appId}|${appSecret}`;
 
     const rSub = await metaFetch(`${GRAPH}/${appId}/subscriptions?access_token=${encodeURIComponent(appToken)}`);

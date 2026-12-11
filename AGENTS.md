@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Organization-aware server processing
+- Resolve authenticated organization IDs through the user's `minha_organizacao` RPC; resolve signed Instagram webhook entries through their exact Instagram account ID, so server processing never assumes a singleton connection.
+- Scope publication and verification to each configuration's organization; cron processes all configurations independently, while manual actions process only the caller's organization.

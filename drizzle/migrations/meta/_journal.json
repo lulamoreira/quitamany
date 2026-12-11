@@ -8,6 +8,13 @@
       "when": 1796992567607,
       "tag": "0000_mt_fase1_organizacoes",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796995864730,
+      "tag": "0001_mt_fase2_sync_membros",
+      "breakpoints": true
     }
   ]
 }

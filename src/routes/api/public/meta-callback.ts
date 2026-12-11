@@ -51,6 +51,7 @@ export const Route = createFileRoute("/api/public/meta-callback")({
             const { data: cfg } = await (supabaseAdmin as any)
               .from("ig_config")
               .select("page_id")
+              .eq("organizacao_id", row.organizacao_id)
               .limit(1)
               .maybeSingle();
             if (cfg?.page_id) {
@@ -70,7 +71,7 @@ export const Route = createFileRoute("/api/public/meta-callback")({
           }
 
           if (paginas.length === 1) {
-            const res = await finalizarConexaoMeta(tok.access_token, paginas[0], row.redirect_uri);
+            const res = await finalizarConexaoMeta(tok.access_token, paginas[0], row.redirect_uri, row.organizacao_id);
             await (supabaseAdmin as any)
               .from("meta_oauth_states")
               .update({
