@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 export const Route = createFileRoute("/api/public/versao")({
   server: {
     handlers: {
-      GET: async () => Response.json({ build: "2026-12-11-mt-fase1" }),
+      GET: async () => Response.json({ build: "2026-12-11-ajuda-tipos" }),
     },
   },
 });

@@ -39,6 +39,30 @@ const TIPO_LABEL = {
   boas_vindas: "Boas-vindas",
 };
 
+const TIPO_DESCRICAO = {
+  gatilho_comentario: "Comentou no post, recebe no direct",
+  palavra_chave_dm: "Mandou a palavra, recebe a resposta",
+  boas_vindas: "Cumprimento no primeiro contato",
+};
+
+const TIPO_AJUDA: Record<Automacao["tipo"], { texto: string; exemplo: string }> = {
+  gatilho_comentario: {
+    texto:
+      "💬 Alguém comenta uma palavra em um post seu, e o robô manda uma mensagem no direct dessa pessoa. Se quiser, ele também responde o comentário em público.",
+    exemplo: 'a pessoa comenta "QUERO" na foto e recebe o preço no direct.',
+  },
+  palavra_chave_dm: {
+    texto:
+      "🔑 Alguém te manda um direct contendo uma palavra que você escolheu, e o robô responde na hora.",
+    exemplo: 'a pessoa escreve "qual o preço?" e recebe suas instruções de orçamento.',
+  },
+  boas_vindas: {
+    texto:
+      "👋 Na primeira vez que alguém te manda um direct, o robô cumprimenta. Cada pessoa recebe uma vez só, e não precisa de palavra-chave.",
+    exemplo: '"Oi! Que bom te ver por aqui. Quer ver o catálogo ou pedir um orçamento?"',
+  },
+};
+
 function AutomacoesPage() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<Automacao | null>(null);
@@ -210,11 +234,51 @@ function EditorDialog({ automacao, open, onOpenChange, onSaved }: {
             <Select value={tipo} onValueChange={(v) => setTipo(v as any)}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="gatilho_comentario">Comentário → DM</SelectItem>
-                <SelectItem value="palavra_chave_dm">Palavra-chave no DM</SelectItem>
-                <SelectItem value="boas_vindas">Boas-vindas (primeira DM)</SelectItem>
+                <SelectItem
+                  value="gatilho_comentario"
+                  textValue={TIPO_LABEL.gatilho_comentario}
+                  className="group items-start py-2"
+                >
+                  <span className="flex flex-col gap-0.5">
+                    <span>Comentário → DM</span>
+                    <span className="text-xs font-normal text-muted-foreground/80 group-focus:text-accent-foreground/70 group-data-[state=checked]:text-foreground/70">
+                      {TIPO_DESCRICAO.gatilho_comentario}
+                    </span>
+                  </span>
+                </SelectItem>
+                <SelectItem
+                  value="palavra_chave_dm"
+                  textValue={TIPO_LABEL.palavra_chave_dm}
+                  className="group items-start py-2"
+                >
+                  <span className="flex flex-col gap-0.5">
+                    <span>Palavra-chave no DM</span>
+                    <span className="text-xs font-normal text-muted-foreground/80 group-focus:text-accent-foreground/70 group-data-[state=checked]:text-foreground/70">
+                      {TIPO_DESCRICAO.palavra_chave_dm}
+                    </span>
+                  </span>
+                </SelectItem>
+                <SelectItem
+                  value="boas_vindas"
+                  textValue="Boas-vindas (primeira DM)"
+                  className="group items-start py-2"
+                >
+                  <span className="flex flex-col gap-0.5">
+                    <span>Boas-vindas (primeira DM)</span>
+                    <span className="text-xs font-normal text-muted-foreground/80 group-focus:text-accent-foreground/70 group-data-[state=checked]:text-foreground/70">
+                      {TIPO_DESCRICAO.boas_vindas}
+                    </span>
+                  </span>
+                </SelectItem>
               </SelectContent>
             </Select>
+
+            <div className="mt-2 rounded-lg bg-muted p-3 text-sm">
+              <p className="text-foreground/90">{TIPO_AJUDA[tipo].texto}</p>
+              <p className="mt-1.5 text-xs italic text-muted-foreground">
+                Exemplo: {TIPO_AJUDA[tipo].exemplo}
+              </p>
+            </div>
           </div>
 
           {tipo !== "boas_vindas" && (
