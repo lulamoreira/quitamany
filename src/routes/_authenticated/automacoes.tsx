@@ -45,6 +45,13 @@ const TIPO_DESCRICAO = {
   boas_vindas: "Cumprimento no primeiro contato",
 };
 
+// Nome curto exibido no campo fechado (o texto do item tem duas linhas).
+const TIPO_NOME: Record<Automacao["tipo"], string> = {
+  gatilho_comentario: "Comentário → DM",
+  palavra_chave_dm: "Palavra-chave no DM",
+  boas_vindas: "Boas-vindas (primeira DM)",
+};
+
 const TIPO_AJUDA: Record<Automacao["tipo"], { texto: string; exemplo: string }> = {
   gatilho_comentario: {
     texto:
@@ -232,11 +239,11 @@ function EditorDialog({ automacao, open, onOpenChange, onSaved }: {
           <div>
             <Label>Tipo</Label>
             <Select value={tipo} onValueChange={(v) => setTipo(v as any)}>
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger><SelectValue>{TIPO_NOME[tipo]}</SelectValue></SelectTrigger>
               <SelectContent>
                 <SelectItem
                   value="gatilho_comentario"
-                  textValue={TIPO_LABEL.gatilho_comentario}
+                  textValue={TIPO_NOME.gatilho_comentario}
                   className="group items-start py-2"
                 >
                   <span className="flex flex-col gap-0.5">
@@ -248,7 +255,7 @@ function EditorDialog({ automacao, open, onOpenChange, onSaved }: {
                 </SelectItem>
                 <SelectItem
                   value="palavra_chave_dm"
-                  textValue={TIPO_LABEL.palavra_chave_dm}
+                  textValue={TIPO_NOME.palavra_chave_dm}
                   className="group items-start py-2"
                 >
                   <span className="flex flex-col gap-0.5">
@@ -260,7 +267,7 @@ function EditorDialog({ automacao, open, onOpenChange, onSaved }: {
                 </SelectItem>
                 <SelectItem
                   value="boas_vindas"
-                  textValue="Boas-vindas (primeira DM)"
+                  textValue={TIPO_NOME.boas_vindas}
                   className="group items-start py-2"
                 >
                   <span className="flex flex-col gap-0.5">
