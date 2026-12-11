@@ -6,6 +6,9 @@ import {
   Inbox,
   ArrowRight,
   Heart,
+  BadgeCheck,
+  CalendarDays,
+  BarChart3,
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { FooterLinks } from "@/components/footer-links";
@@ -108,6 +111,10 @@ function LandingPage() {
         <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" aria-hidden="true" />
 
         <div className="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 py-16 text-center">
+          <span className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-1.5 text-sm text-white backdrop-blur-sm">
+            <BadgeCheck className="h-4 w-4 shrink-0" style={{ color: C.amarelo }} aria-hidden="true" />
+            App aprovado na análise da Meta
+          </span>
           <h1
             style={{ ...displayStyle, fontSize: "clamp(2.5rem, 7vw, 5.5rem)" }}
             className="text-white drop-shadow-[0_2px_20px_rgba(0,0,0,0.5)]"
@@ -136,6 +143,46 @@ function LandingPage() {
             >
               Como funciona
             </a>
+          </div>
+        </div>
+      </section>
+
+      {/* APROVADO PELA META */}
+      <section style={{ background: C.branco, color: C.tinta }}>
+        <div className="mx-auto max-w-6xl px-5 py-16 md:py-24">
+          <h2
+            style={{ ...displayStyle, fontSize: "clamp(2rem, 5vw, 3.75rem)" }}
+            className="max-w-2xl"
+          >
+            Aprovado pela Meta. Sem gambiarra.
+          </h2>
+          <p
+            className="mt-5 max-w-2xl"
+            style={{ fontSize: "1.05rem", lineHeight: 1.6, opacity: 0.8 }}
+          >
+            O QuitaMany passou pela análise oficial da Meta e usa a API oficial do Instagram. Você conecta pelo login do Facebook, sem entregar sua senha para ninguém.
+          </p>
+          <div className="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <Feature
+              icon={<MessageCircle className="h-6 w-6" />}
+              title="Mensagens diretas"
+              text="Responde o direct automaticamente, com permissão aprovada."
+            />
+            <Feature
+              icon={<MessageSquareReply className="h-6 w-6" />}
+              title="Comentários"
+              text="Responde comentários e puxa a conversa para o direct."
+            />
+            <Feature
+              icon={<CalendarDays className="h-6 w-6" />}
+              title="Publicações"
+              text="Agenda e publica fotos, carrosséis e Reels."
+            />
+            <Feature
+              icon={<BarChart3 className="h-6 w-6" />}
+              title="Resultados"
+              text="Mostra curtidas e comentários de cada post."
+            />
           </div>
         </div>
       </section>
@@ -378,6 +425,12 @@ function LandingPage() {
           <div
             className="mx-auto max-w-3xl rounded-3xl border border-white/10 bg-black/60 px-6 py-12 shadow-2xl backdrop-blur-md md:px-12 md:py-16"
           >
+            <span
+              className="mb-6 inline-flex items-center rounded-full px-4 py-1.5 text-sm font-bold"
+              style={{ background: C.amarelo, color: C.tinta }}
+            >
+              Em breve para novas empresas
+            </span>
             <h2
               style={{ ...displayStyle, fontSize: "clamp(2.25rem, 6vw, 4.75rem)" }}
               className="text-white"
@@ -388,8 +441,7 @@ function LandingPage() {
               className="mx-auto mt-5 max-w-xl text-white/80"
               style={{ fontSize: "1.05rem", lineHeight: 1.6 }}
             >
-              Conecte sua conta profissional em minutos e comece a responder
-              DMs e comentários automaticamente.
+              Estamos preparando o QuitaMany para receber novas empresas. Em breve você vai conectar sua conta profissional em minutos e responder DMs e comentários automaticamente.
             </p>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
